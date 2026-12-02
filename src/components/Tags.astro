@@ -59,7 +59,12 @@ const H = 44;
   /* the ring needs room to overshoot the word it circles */
   .ring {
     position: absolute;
-    inset: -2px -4px;
+    top: -2px;
+    left: -4px;
+    /* an absolutely placed SVG takes its height from the viewBox ratio, not
+       from the inset — so both sides are pinned to the chip explicitly */
+    width: calc(100% + 8px);
+    height: calc(100% + 4px);
     overflow: visible;
     fill: none;
     stroke: var(--line, #0a0a0a);

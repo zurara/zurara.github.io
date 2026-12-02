@@ -104,7 +104,7 @@ deliberate exception, **marker orange `#ff7a1a`**, used in exactly two places:
 the article-page highlighter ink (a hand-drawn wave UNDER the line, one pass,
 not a filled band, and only when a visitor drags the pen) and the prose list
 marks (hand-inked bullet blobs and Gochi-Hand numbers, all hung from one axis).
-Media forced to grayscale. Handwritten moments (the note under the ripped page)
+Photos and images keep their own colour (the grayscale filter was removed); the B&W rule is for the page chrome and type. Handwritten moments (the note under the ripped page)
 use the Caveat font. Tags = the label in the display hand with a single pen
 stroke ringed round it (`components/Tags.astro`). Display/headings = Gochi Hand
 (`--font-display`); body = Onest (`--font-body`). New pages should use

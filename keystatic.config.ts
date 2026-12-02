@@ -56,7 +56,7 @@ export default config({
           defaultValue: "Have a problem worth untangling? I'd love to hear about it.",
           multiline: true,
         }),
-        email: fields.text({ label: 'Email', defaultValue: 'zurara@orthogonal.dev' }),
+        email: fields.text({ label: 'Email', defaultValue: 'zurara.design@gmail.com' }),
         socials: fields.array(
           fields.object({
             label: fields.text({ label: 'Label' }),
