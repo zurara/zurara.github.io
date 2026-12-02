@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { SKETCHES } from '../lib/sketches';
 
 const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order || b.data.year.localeCompare(a.data.year)
@@ -19,6 +20,8 @@ type Card = {
   href: string;
   external: boolean;
   tags: string[];
+  /** key into SKETCHES — the pencil drawing that sits beside / behind the card */
+  sketch?: string;
 };
 
 const projectCards: Card[] = projects.map((e) => ({
@@ -28,6 +31,7 @@ const projectCards: Card[] = projects.map((e) => ({
   href: e.data.externalUrl ?? `/work/${e.id}`,
   external: Boolean(e.data.externalUrl),
   tags: e.data.tags,
+  sketch: e.id,
 }));
 
 const articleCards: Card[] = articles.map((e) => ({
@@ -49,6 +53,7 @@ const toolCards: Card[] = [
     href: '/minimap',
     external: false,
     tags: ['Local-first', 'Keyboard'],
+    sketch: 'minimap',
   },
 ];
 
@@ -66,8 +71,6 @@ import Wordmark from './Wordmark.astro';
 
 <main id="main">
   <header class="cv-chrome cv-tl"><Wordmark label="zurara" /></header>
-  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="d-arrow" viewBox="0 0 115 117"><g clip-path="url(#arrow-clip0)"> <path d="M53.5315 80.8966C47.0901 88.1434 41.0469 95.0151 34.9222 101.806C31.4839 105.62 27.9103 109.311 24.3951 113.056C24.1768 113.311 23.9351 113.544 23.6733 113.753C18.8397 117.256 17.402 117.887 13.1202 113.544C10.6975 111.086 7.92899 108.974 5.37667 106.639C4.2169 105.59 3.14721 104.446 2.17885 103.216C0.556138 101.128 0.634278 99.5264 2.3091 97.4943C3.30188 96.2883 4.30763 95.0889 5.37858 93.9536C14.1151 84.6942 22.8597 75.4421 31.6123 66.1991C32.2839 65.4892 32.9223 64.7483 33.5497 64.0515C29.2092 59.4578 24.9743 55.0314 20.8051 50.5423C18.529 48.0918 16.3382 45.5588 14.1605 43.022C12.6987 41.3226 12.7189 39.839 14.3839 38.3978C15.4824 37.4504 16.7174 36.6751 18.0469 36.0982C27.4496 32.0457 36.7923 27.8264 46.3319 24.1216C61.7896 18.1193 77.3923 12.4917 92.9145 6.65672C96.7684 5.2083 100.536 3.53238 104.374 2.04079C105.898 1.36451 107.502 0.886158 109.147 0.617676C113.181 0.167978 115.249 2.77861 113.975 6.66247C112.998 9.62996 111.76 12.5086 110.686 15.4434C103.012 36.4047 95.4089 57.3923 87.6471 78.3226C85.2433 84.8053 82.4513 91.1456 79.7687 97.5211C78.7453 99.9545 76.6347 100.704 74.2896 99.3826C72.9815 98.5381 71.7698 97.5531 70.6748 96.4452C64.9616 91.2887 59.2751 86.1087 53.5315 80.8966ZM20.5862 41.3953C27.434 47.9492 33.6506 54.0056 39.9987 59.9203C42.3934 62.1518 42.7347 63.2356 40.9107 65.8683C40.5218 66.4148 40.0994 66.9357 39.6457 67.4286C33.9079 73.8289 28.2117 80.2678 22.4062 86.6054C18.0416 91.3691 13.5384 96.0027 8.86378 100.939L18.5303 109.019C21.1777 106.218 23.672 103.678 26.0556 101.037C33.5353 92.7502 40.9369 84.3929 48.4446 76.1336C51.5786 72.6851 53.3648 72.5863 57.0434 75.4205C61.1071 78.5527 65.1211 81.7503 69.1237 84.9635C70.7432 86.2629 72.2727 87.6741 74.1326 89.2853C84.1105 62.8638 93.936 36.8472 103.875 10.53C75.9839 20.2959 48.4022 29.9116 20.5862 41.3953Z" fill="currentColor"/> </g> <defs> <clipPath id="arrow-clip0"> <rect width="114" height="117" fill="white" transform="translate(0.777344)"/> </clipPath> </defs></symbol><symbol id="d-pencil" viewBox="0 0 151 149"><g clip-path="url(#pencil-clip0)"> <path d="M6.22296 148.379C3.07752 148.346 1.42875 146.746 1.36875 143.992C1.35956 143.214 1.4585 142.439 1.66283 141.688C3.96892 132.991 6.41008 124.328 8.58249 115.597C9.52763 111.362 11.5886 107.456 14.5525 104.281C22.6355 95.8167 30.5868 87.2255 38.7645 78.8548C60.2764 56.8356 82.8369 35.9202 105.99 15.6347C111.017 11.2304 115.963 6.72785 121.106 2.46216C124.166 -0.0753939 125.338 -0.0174305 128.429 2.61577C132.838 6.3733 137.087 10.3208 141.363 14.2319C143.665 16.3368 145.872 18.5452 148.139 20.6884C151.074 23.4635 151.067 26.4284 148.27 29.3727C143.817 34.0574 139.483 38.8507 135.025 43.5282C133.42 45.2121 131.568 46.6572 129.889 48.2728C103.622 73.5526 77.36 98.837 51.1023 124.126C46.9336 128.138 42.7597 132.147 38.4873 136.048C37.3799 136.986 36.1105 137.713 34.7413 138.195C26.5282 141.351 18.2938 144.451 10.0381 147.494C8.78969 147.881 7.51462 148.178 6.22296 148.379ZM29.0705 121.225L117.54 36.3145C115.605 34.5037 113.763 32.7782 111.597 30.7494C81.2117 57.9162 53.5695 87.7082 24.8432 116.675L29.0705 121.225ZM37.2984 129.668C66.8293 101.17 96.4713 73.5389 124.781 44.6338L122.193 41.3415C91.6589 68.8067 62.6163 97.2189 32.8583 124.735L37.2984 129.668ZM20.8472 113.027C49.0772 83.3287 77.4108 54.5732 107.13 26.88L104.078 24.1727C73.938 51.0805 45.3091 79.3681 17.8734 108.998C18.5817 109.881 19.0779 110.464 19.5338 111.08C19.9349 111.617 20.2871 112.188 20.8499 113.027H20.8472ZM142.692 26.0009C137.769 19.7201 127.209 9.38968 124.087 7.75458L110.143 19.8777L131.274 38.5073C135.146 34.2702 138.87 30.1898 142.695 26.0009H142.692ZM13.7634 112.814C12.6763 118.399 11.694 123.266 10.8194 128.152C10.7119 128.898 10.8934 129.657 11.3268 130.273C13.3349 132.776 15.4661 135.181 17.6333 137.714L30.6253 132.753L13.7634 112.814Z" fill="currentColor"/> </g> <defs> <clipPath id="pencil-clip0"> <rect width="150" height="149" fill="white" transform="translate(0.777344)"/> </clipPath> </defs></symbol></svg>
-  <div class="cv-chrome cv-br" id="cv-hint">scroll <svg class="d"><use href="#d-arrow" /></svg> &nbsp;·&nbsp; draw <svg class="d"><use href="#d-pencil" /></svg></div>
   <p class="cv-chrome cv-bl">
     <span class="cv-bl-role">Product designer</span>
     <span class="cv-bl-sep" aria-hidden="true"> • </span>
@@ -104,6 +107,7 @@ import Wordmark from './Wordmark.astro';
     </div>
   </div>
 
+  <script is:inline type="application/json" id="cv-sketch-data" set:html={JSON.stringify(cards.map((c) => (c.sketch && SKETCHES[c.sketch]) || null))} />
   <section class="conveyor" id="cards" aria-label="Projects and writing">
     <div class="cv-track" id="cv-track">
       {
@@ -253,32 +257,19 @@ import Wordmark from './Wordmark.astro';
     left: 28px;
     line-height: 1;
   }
-  .cv-br {
-    bottom: 24px;
-    right: 28px;
-    opacity: 0.55;
-    display: flex;
-    align-items: center;
-    gap: 2px;
-  }
-  /* the one line that says who this is — bottom-left, on the hint's baseline,
-     set in the same chrome type so it reads as part of the paper, not a hero */
+  /* the one line that says who this is — bottom-left, set in the same chrome
+     type so it reads as part of the paper, not a hero */
   .cv-bl {
     bottom: 24px;
     left: 28px;
     margin: 0;
-    max-width: min(560px, calc(100vw - 220px));
+    max-width: min(560px, calc(100vw - 56px));
     line-height: 1.5;
     opacity: 0.8;
     text-wrap: balance;
   }
   .cv-bl-role {
     font-weight: 500;
-  }
-  .cv-br .d {
-    width: 13px;
-    height: 13px;
-    fill: currentColor;
   }
 
   @media (max-width: 640px) {
@@ -306,15 +297,9 @@ import Wordmark from './Wordmark.astro';
       top: 17px;
       left: 18px;
     }
-    .cv-br {
-      right: 18px;
-      bottom: 18px;
-    }
     .cv-bl {
       left: 18px;
-      /* the hint is wider on a phone ("two fingers scroll"), so the line
-         rides above it rather than beside it */
-      bottom: 44px;
+      bottom: 18px;
       max-width: calc(100vw - 36px);
     }
     /* stacked on a phone: role, then the sentence */
@@ -514,7 +499,6 @@ import Wordmark from './Wordmark.astro';
 
 <script>
   const track = document.getElementById('cv-track');
-  const hint = document.getElementById('cv-hint');
   const cards = track ? Array.from(track.querySelectorAll<HTMLElement>('.cv-card')) : [];
 
   if (track && cards.length) {
@@ -536,12 +520,27 @@ import Wordmark from './Wordmark.astro';
     let CARDW = 300; // card footprint incl. tilt overhang — used for wrap math
     let CARDH = 320;
     let MIN_SPACING = 380; // gap between cards when the viewport is narrow
+    // a card's sketch is wider than the card; PAD is how far it reaches past
+    // the card's footprint on each side, so the loop can wrap a card only once
+    // its sketch is off screen too (0 when no card has a sketch)
+    type Stroke = { c: 'l' | 'g' | 'f' | 'd' | 'c'; p: number[] };
+    let sketchData: (Stroke[] | null)[] = [];
+    try {
+      sketchData = JSON.parse(document.getElementById('cv-sketch-data')?.textContent || '[]');
+    } catch {}
+    const hasSketch = sketchData.some(Boolean);
+    let PAD = 0;
+    let SK = 1; // sketch scale: the drawing is sized for a 240px-wide card
     const measure = () => {
       const w = cards[0].offsetWidth || 240;
       const h = cards[0].offsetHeight || 320;
       CARDH = h;
       // a card tilted up to 7° sticks out about h/2·sin7° on each side
       CARDW = w + h * 0.13;
+      SK = w / 240;
+      // a sketch hangs off the card's right corner: its 200px box is centred
+      // 88% of the way across the card, so it reaches 100·SK past that
+      PAD = hasSketch ? Math.max(0, w * 0.88 + 100 * SK - CARDW + 8) : 0;
       // On a phone the loop period must stay NARROWER than the screen, or the
       // viewport can hold exactly one card and there is nothing to tell you the
       // conveyor continues. w + 48 leaves a clean gap between the rectangles;
@@ -568,23 +567,18 @@ import Wordmark from './Wordmark.astro';
       vx: 0,
       vy: 0,
       vr: 0,
+      // where the card rests this frame (before pencil shoves), for the sketch
+      bx: 0,
+      by: 0,
     }));
 
     let target = 0;
     let cur = 0;
-    let hideHint = false;
     let placed = false; // flips once the cards have been laid out at least once
-
-    if (hint && window.matchMedia('(pointer: coarse)').matches)
-      hint.textContent = 'two fingers scroll · draw ✎';
 
     const nudge = (d: number) => {
       if (frozen || peeling) return;
       target += d;
-      if (!hideHint && hint) {
-        hint.style.opacity = '0';
-        hideHint = true;
-      }
     };
 
     window.addEventListener(
@@ -650,7 +644,7 @@ import Wordmark from './Wordmark.astro';
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     // paper loop width is fixed at load so strokes never distort;
     // it matches the card loop at load and simply tiles if that drifts on resize
-    const PW = Math.max(N * Math.max(MIN_SPACING, (window.innerWidth + CARDW) / N), window.innerWidth);
+    const PW = Math.max(N * Math.max(MIN_SPACING, (window.innerWidth + CARDW + PAD * 2) / N), window.innerWidth);
     const wrapP = (v: number) => ((v % PW) + PW) % PW;
 
     const sizePencil = () => {
@@ -683,6 +677,112 @@ import Wordmark from './Wordmark.astro';
     };
     const stamp = (x: number, y: number, alpha: number, size: number) =>
       stampOn(pctx, x, y, alpha, size);
+
+    // -- the card sketches, drawn with this same pencil (lib/sketches.ts, made
+    // by tools/sketch-gen.py). Each gets its own small canvas in the card's
+    // frame; a few dozen stamps land per frame so it appears the way a hand
+    // draws it, and renderInk lays it on the paper under its card — it rides
+    // the conveyor and the card's tilt, but not the pencil shoves.
+    // pressure follows the hand like a visitor's stroke does: slow where the
+    // line turns or lands / lifts (darker, finer), quick on the straights
+    type Job = { ctx: CanvasRenderingContext2D; pts: number[]; k: number; ink: number; nib: number };
+    // how hard each kind of mark is pressed: the outline, a second pass over
+    // it, hatching, dashes, and the faint construction line
+    const SK_INK = { l: [1, 1], g: [0.6, 0.9], f: [0.7, 0.8], d: [0.9, 1], c: [0.35, 0.8] } as const;
+    const sketchCanvases: (HTMLCanvasElement | null)[] = [];
+    const sketchJobs: Job[][] = [];
+    let sketchSK = 0;
+    const buildSketches = () => {
+      sketchSK = SK;
+      sketchData.forEach((strokes, i) => {
+        sketchJobs[i] = [];
+        if (!strokes) {
+          sketchCanvases[i] = null;
+          return;
+        }
+        const cv = document.createElement('canvas');
+        cv.width = Math.ceil(200 * SK * dpr);
+        cv.height = Math.ceil(200 * SK * dpr);
+        sketchCanvases[i] = cv;
+        const ctx = cv.getContext('2d')!;
+        for (const st of strokes) {
+          const P = st.p;
+          const n = P.length / 2;
+          // turn at each point, from its neighbours
+          const turn: number[] = [];
+          for (let j = 0; j < n; j++) {
+            const a = Math.max(0, j - 1), b = Math.min(n - 1, j + 1);
+            const a1 = Math.atan2(P[j * 2 + 1] - P[a * 2 + 1], P[j * 2] - P[a * 2]);
+            const a2 = Math.atan2(P[b * 2 + 1] - P[j * 2 + 1], P[b * 2] - P[j * 2]);
+            let d = Math.abs(a2 - a1);
+            if (d > Math.PI) d = Math.PI * 2 - d;
+            turn.push(j === 0 || j === n - 1 ? 1 : d);
+          }
+          // walk it at the pencil's own 1.5px step: x, y, speed per stamp
+          const pts: number[] = [];
+          let run = 0;
+          for (let j = 1; j < n; j++) {
+            const x0 = P[j * 2 - 2] * SK, y0 = P[j * 2 - 1] * SK;
+            const x1 = P[j * 2] * SK, y1 = P[j * 2 + 1] * SK;
+            const d = Math.hypot(x1 - x0, y1 - y0);
+            const m = Math.max(1, Math.round(d / 1.5));
+            const edge = Math.min(j, n - 1 - j) < 3 ? 0.5 : 1;
+            const speed = (0.12 + 0.6 * (1 - Math.min(1, Math.max(turn[j - 1], turn[j]) / 0.5))) * edge;
+            for (let q = 1; q <= m; q++) {
+              run += d / m;
+              if (st.c === 'd' && run % 11 > 5.5) continue; // dashes lift the pencil
+              pts.push(x0 + ((x1 - x0) * q) / m, y0 + ((y1 - y0) * q) / m, speed);
+            }
+          }
+          const [ink, nib] = SK_INK[st.c] ?? SK_INK.l;
+          sketchJobs[i].push({ ctx, pts, k: 0, ink, nib });
+        }
+      });
+    };
+    const drawSketches = (budget: number) => {
+      for (const jobs of sketchJobs) {
+        let left = budget;
+        while (left > 0 && jobs.length) {
+          const jb = jobs[0];
+          while (left > 0 && jb.k < jb.pts.length) {
+            const sp = jb.pts[jb.k + 2];
+            // the same formula a visitor's stroke uses
+            const alpha = Math.min(0.4, 0.32 / (0.6 + sp)) * jb.ink;
+            const size = (1.1 + Math.min(1.2, sp * 0.35)) * jb.nib;
+            stampOn(jb.ctx, jb.pts[jb.k], jb.pts[jb.k + 1], alpha, size);
+            jb.k += 3;
+            left--;
+          }
+          if (jb.k >= jb.pts.length) jobs.shift();
+        }
+      }
+    };
+    if (hasSketch) {
+      buildSketches();
+      window.addEventListener('resize', () => {
+        // the card changed size (phone breakpoint): redraw at the new scale
+        if (Math.abs(SK - sketchSK) > 0.01) {
+          buildSketches();
+          drawSketches(Infinity);
+        }
+      });
+    }
+    // lay each sketch on the paper, centred on its card's resting place
+    const placeSketches = (ctx: CanvasRenderingContext2D, k: number) => {
+      const vh = window.innerHeight;
+      for (const c of model) {
+        const cv = sketchCanvases[c.i];
+        if (!cv) continue;
+        // off the card's right corner, on whichever side has more paper free,
+        // a fifth of it tucked behind the card — so the drawings alternate
+        // above / below with the cards' own heights and fill the sheet evenly
+        const below = vh - (c.by + CARDH) >= c.by;
+        const sx = c.bx + 240 * SK * 0.88;
+        const sy = below ? c.by + CARDH + 40 * SK : c.by - 40 * SK;
+        if (sx < -120 * SK || sx > window.innerWidth + 120 * SK) continue;
+        ctx.drawImage(cv, (sx - 100 * SK) * k, (sy - 100 * SK) * k, (cv.width / dpr) * k, (cv.height / dpr) * k);
+      }
+    };
 
     // every card gets its own ink layer; marks on a card move WITH the card
     const cardInk = new Map<HTMLElement, CanvasRenderingContext2D>();
@@ -1286,6 +1386,7 @@ import Wordmark from './Wordmark.astro';
       o.fillRect(0, 0, out.width, out.height);
       o.scale(k, k);
       const off = wrapP(cur);
+      if (hasSketch) placeSketches(o, 1);
       for (let x = -off; x < vw; x += PW) o.drawImage(paper, x, 0, paper.width / dpr, paper.height / dpr);
       for (const c of model) {
         const r = c.el.getBoundingClientRect();
@@ -1445,6 +1546,10 @@ import Wordmark from './Wordmark.astro';
     // blit the looping paper at the conveyor's current offset
     const renderInk = () => {
       vctx.clearRect(0, 0, pencil.width, pencil.height);
+      if (hasSketch) {
+        drawSketches(reduce ? Infinity : 14);
+        placeSketches(vctx, dpr);
+      }
       const off = wrapP(cur) * dpr;
       for (let x = -off; x < pencil.width; x += PW * dpr) {
         vctx.drawImage(paper, x, 0);
@@ -1458,7 +1563,7 @@ import Wordmark from './Wordmark.astro';
       const vh = window.innerHeight;
       // keep the loop period at least as wide as the viewport, so the track
       // always fills the screen (no empty band) and wraps seamlessly
-      spacing = Math.max(MIN_SPACING, (vw + CARDW) / N);
+      spacing = Math.max(MIN_SPACING, (vw + CARDW + PAD * 2) / N);
       W = N * spacing;
       for (const c of model) {
         // physical slide: velocity moves the card, friction bleeds it off,
@@ -1471,10 +1576,16 @@ import Wordmark from './Wordmark.astro';
         c.vx *= FRICTION;
         c.vy *= FRICTION;
         c.vr *= FRICTION;
-        const x = wrap(c.i * spacing - cur) - CARDW + c.px; // exits left, re-enters right
+        // exits left, re-enters right — PAD keeps the wrap off screen for the
+        // sketch as well as the card
+        const bx = wrap(c.i * spacing - cur + PAD) - CARDW - PAD;
+        const x = bx + c.px;
         // taller cards on a short phone would hang off the bottom — keep the
         // whole card on screen before the drag offset is added
-        const y = Math.min(c.yPct * vh, Math.max(24, vh - CARDH - 24)) + c.py;
+        const by = Math.min(c.yPct * vh, Math.max(24, vh - CARDH - 24));
+        const y = by + c.py;
+        c.bx = bx;
+        c.by = by;
         const tilt = c.tilt + c.pr;
         const scale = c.scale;
         c.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(
